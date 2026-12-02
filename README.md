@@ -1,7 +1,7 @@
 # Philippine Plate Number Classification
 
-**Course:** MAC-LRN (1T2627) – Machine Learning
-**Instructor:** Dr. Ann Franchesca Laguna
+**Course:** MAC-LRN (1T2627) – Machine Learning\
+**Instructor:** Dr. Ann Franchesca Laguna\
 **Project:** End-of-Term Project – Multi-Tier Machine Learning System
 
 ## Team Members
