@@ -1,0 +1,12 @@
+Plan:
+
+1. Capture Plate Numbers via camera activated by flutter app
+    1.1 Make camera button (done)
+    1.2 If camera button pressed, then open built-in camera (in progress)
+2. Remote AI tries to detect Plate Numbers on image
+    2.1 Make AI training page
+    2.2 AI training page must have kaggle image dataset uploader 
+    2.3 AI training page must have go button to train AI with image dataset
+    2.4 If AI training button pressed, AI trains on image dataset 
+3. Remote AI crops Plate Number into a seperate photo
+4. App sends photo to a folder to cloud storage app (maybe gdrive)
