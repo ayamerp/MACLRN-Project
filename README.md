@@ -115,3 +115,17 @@ pip install -r requirements.txt
 ## 10. License
 
 _Add a license (e.g., MIT) or state that this repository is for academic use._
+
+## 11. Run Flutter App on your Device:
+
+1. Install and setup Flutter on your device via this link: https://docs.flutter.dev/install ,, (no need to download android stuff)
+2. Install Flutter extension on VSCode (will need to restart VSCode after)
+3. Clone Repo
+4. Enter myaiapp folder via CLI
+5. type in CLI: flutter pub get
+6. VSCode should have a device selector at the bottom right, choose Phone API
+7. type in CLI: flutter run (runs app)
+
+### Note 1: If gradle issue pops up, flutter package installs might not be complete yet. There should be a loading counter at the bottom to indicate if package installs are complete or not
+
+### Note 2: Some of the executables may be blocked by windows security, will need to give permission for them to execute
