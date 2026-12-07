@@ -1,0 +1,7 @@
+# after first successful deploy, run pip freeze and pin exact versions
+fastapi
+uvicorn
+python-multipart
+pillow
+numpy
+onnxruntime
