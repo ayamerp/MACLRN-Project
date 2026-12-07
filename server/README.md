@@ -113,6 +113,7 @@ model.save(f"{PROJECT_DIR}/models/classifier_v1.keras")
 Notes:
 - Google Drive space is limited, so save only the final models and small result files. Keep raw datasets on Colab's temporary disk (`/content/`).
 - The notebook is saved in this repository so it is version controlled.
+- Google Drive Folder: `https://drive.google.com/drive/folders/13s5IyTu8Yz6fog1YO1W2Qt2OlIN9MPZw?usp=sharing`
 
 ### Not done yet
 
