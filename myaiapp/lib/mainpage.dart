@@ -3,13 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 
 import 'homepage.dart';
-import 'uploadpics.dart';
 import 'cloud.dart';
 import 'trainai.dart';
 
 class MainPage extends StatefulWidget {
+  const MainPage({super.key});
+
   @override
   _MainPageState createState() => _MainPageState();
 }
@@ -30,6 +32,17 @@ class _MainPageState extends State<MainPage> {
     }
   }
 
+  Future<void> _pickImage() async {
+    final upload = await FilePicker.pickFiles();
+
+    if (upload.isEmpty || upload.single.path != null) {
+      setState(() {
+        _imageFile = File(upload.single.path!);
+        _currentPage = 0;
+      });
+    }
+  }
+
   void _navigateToPage(int index) {
     setState(() {
       _currentPage = index;
@@ -38,12 +51,7 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      HomePage(imageFile: _imageFile),
-      UploadPics(),
-      Cloud(),
-      TrainAI(),
-    ];
+    final pages = [HomePage(imageFile: _imageFile), Cloud(), TrainAI()];
 
     return Scaffold(
       appBar: AppBar(
@@ -51,7 +59,17 @@ class _MainPageState extends State<MainPage> {
         title: const Text('Detect and Crop Plate Numbers'),
       ),
 
-      body: pages[_currentPage],
+      body: Column(
+        children: [
+          Expanded(child: pages[_currentPage]),
+          if (_currentPage == 0)
+            ElevatedButton.icon(
+              onPressed: _pickImage,
+              icon: Icon(Icons.upload_file),
+              label: Text('Upload Image'),
+            ),
+        ],
+      ),
 
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.camera_alt),
@@ -68,10 +86,6 @@ class _MainPageState extends State<MainPage> {
         onTap: _navigateToPage,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.folder_copy_rounded),
-            label: 'Upload-Pics',
-          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.cloud_upload),
             label: 'Cloud',

@@ -73,8 +73,12 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (widget.imageFile == null) {
-      return const Scaffold(
-        body: Center(child: Text('Take a photo of a plate to get started')),
+      return Scaffold(
+        body: Column(
+          children: [
+            Text('Take a photo of a plate or upload an image to get started'),
+          ],
+        ),
       );
     }
     if (_loadingModel || _running) {
