@@ -20,13 +20,12 @@ class _MainPageState extends State<MainPage> {
 
   int _currentPage = 0;
 
-  final List<Widget> _pages = [HomePage(), UploadPics(), Cloud(), TrainAI()];
-
   Future<void> _openCamera() async {
     final XFile? captured = await _picker.pickImage(source: ImageSource.camera);
     if (captured != null) {
       setState(() {
         _imageFile = File(captured.path);
+        _currentPage = 0;
       });
     }
   }
@@ -39,13 +38,20 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
+    final pages = [
+      HomePage(imageFile: _imageFile),
+      UploadPics(),
+      Cloud(),
+      TrainAI(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.blue,
         title: const Text('Detect and Crop Plate Numbers'),
       ),
 
-      body: _pages[_currentPage],
+      body: pages[_currentPage],
 
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.camera_alt),
@@ -61,25 +67,19 @@ class _MainPageState extends State<MainPage> {
         currentIndex: _currentPage,
         onTap: _navigateToPage,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ), //Index 0
-
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
             icon: Icon(Icons.folder_copy_rounded),
             label: 'Upload-Pics',
-          ), //Index 1
-
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.cloud_upload),
             label: 'Cloud',
-          ), //Index 2
-
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_input_antenna),
             label: 'Train AI',
-          ), //Index 3
+          ),
         ],
       ),
     );
