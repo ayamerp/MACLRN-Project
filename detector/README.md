@@ -9,18 +9,31 @@ Classical machine-learning detector (no deep learning) that finds Philippine lic
 ## Method
 1. **Features:** HOG (Histogram of Oriented Gradients): 8x8-pixel cells, 9 orientation bins, 2x2-cell blocks, L2-normalized.
 2. **Two window shapes**, each with its own linear SVM: 96x32 (wide car plates) and 64x40 (motorcycle / angled plates).
-3. **Sliding window** over 14 image scales (plates 3.8% to 25.6% of photo width); photo resized to 640 px wide.
+3. **Sliding window** over 22 image scales (plates from 3.8% up to 100% of photo width, so close-ups are covered); photo resized to 640 px wide.
 4. **Hard-negative mining:** 2 rounds.
 5. **Re-ranker:** a second linear SVM re-scores the top 10 boxes per shape using HOG (64x32 crop) + HSV color histogram (12 hue, 4 saturation, 4 value bins) + first-stage score + box aspect ratio. Highest score = the plate.
 
 ## Results
 | Test set | Images | Precision | Recall | mAP50 | Top-1 correct |
 |---|---|---|---|---|---|
-| PH test | 213 | 0.352 | 0.737 | 0.627 | 0.676 |
-| USEP external | 63 | 0.349 | 0.552 | 0.467 | 0.524 |
+| PH test | 213 | 0.361 | 0.770 | 0.649 | 0.676 |
+| USEP external | 63 | 0.304 | 0.567 | 0.476 | 0.508 |
 
 - **Top-1 correct:** share of photos where the single best box is the plate (IoU >= 0.5). This is what the app uses.
 - Precision / recall are counted at re-ranker score > 0.
+
+### Where it misses (PH test, 213 photos)
+| Group | Photos | Hit rate |
+|---|---|---|
+| Plate < 5% of photo width | 26 | 0.62 |
+| Plate 5-10% | 72 | 0.61 |
+| Plate 10-25% | 110 | 0.73 |
+| Plate > 25% (close-up) | 5 | 0.80 |
+| Squarish plate (ratio < 1.6) | 56 | 0.66 |
+| Wide plate (ratio >= 1.6) | 157 | 0.68 |
+
+- Most misses land on other text-like rectangles: jeepney decorations and signage, taxi roof signs, store signs.
+- Best-box score averages 1.75 on hits vs 0.68 on misses, so a low score can trigger "not sure, retake photo".
 
 ## Model file: `models/detector_svm.json` (~31 KB)
 | Key | Meaning |
@@ -43,5 +56,5 @@ Classical machine-learning detector (no deep learning) that finds Philippine lic
 Reference implementation: `hog_blocks`, `scan`, `rfeat`, `predict` in `plate_detector_hog.ipynb`.
 
 ## Limitations
-- Weaker on small or distant plates and older green-on-white plates.
+- Weaker on small or distant plates, and confused by plate-like signs and decorations.
 - About 1 second per photo on a CPU.
