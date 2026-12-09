@@ -3,11 +3,11 @@ import 'package:http/http.dart' as http;
 
 class ApiService {
   // Replace with your deployed server URL
-  //static const String baseUrl =
-  //    'https://maclrn-project.onrender.com';
-
   static const String baseUrl =
-    'http://127.0.0.1:8000';
+      'https://maclrn-project.onrender.com';
+
+  //static const String baseUrl =
+  //  'http://127.0.0.1:8000';
 
   /// Check server status
   Future<Map<String, dynamic>> healthCheck() async {
@@ -97,8 +97,8 @@ class ApiService {
     request.fields['corrected'] =
         corrected.toString();
 
-    //request.headers['X-Upload-Token'] =
-    //    'a-very-very-very-long-random-string';
+    request.headers['X-Upload-Token'] =
+        'a-very-very-very-long-random-string';
 
     var streamedResponse = await request.send();
 
