@@ -1,9 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter/material.dart';
 import 'mainpage.dart';
+import 'cloud.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: MainPage(),
+    ),
+  );
 }
 
 class MyApp extends StatefulWidget {
