@@ -1,8 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:image/image.dart' as img;
 
 import 'plate_detector.dart';
 
@@ -97,15 +95,17 @@ class _HomePageState extends State<HomePage> {
             children: [
               Image.file(widget.imageFile!, height: 220),
               const SizedBox(height: 16),
-              if (result.found && result.crop != null) ...[
+              if (result.found && result.croppedFile != null) ...[
                 Text(
                   'Plate found (confidence ${result.confidence.toStringAsFixed(2)})',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                Image.memory(
-                  Uint8List.fromList(img.encodeJpg(result.crop!)),
+                Image.file(
+                  result.croppedFile!,
+                  width: 200,
                   height: 140,
+                  fit: BoxFit.contain,
                 ),
               ] else
                 const Text(

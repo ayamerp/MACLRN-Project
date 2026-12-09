@@ -88,7 +88,7 @@ class _MainPageState extends State<MainPage> {
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(
             icon: Icon(Icons.cloud_upload),
-            label: 'Cloud',
+            label: 'Upload To Cloud',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings_input_antenna),
