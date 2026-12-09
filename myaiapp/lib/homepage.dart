@@ -1,8 +1,10 @@
+
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'plate_detector.dart';
+import 'plate_classifier.dart';
 
 class HomePage extends StatefulWidget {
   final File? imageFile;
@@ -15,106 +17,265 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   PlateDetector? _detector;
+  PlateClassifier? _classifier;
+
   bool _loadingModel = true;
   bool _running = false;
+
   DetectionResult? _result;
+  PlateClassificationResult? _classificationResult;
+
   String? _lastProcessedPath;
+  String? _modelError;
+  String? _processingError;
 
   @override
   void initState() {
     super.initState();
-    _loadModel();
+    _loadModels();
   }
 
-  Future<void> _loadModel() async {
-    final detector = await PlateDetector.load();
-    if (!mounted) return;
-    setState(() {
-      _detector = detector;
-      _loadingModel = false;
-    });
-    _maybeRunDetection();
+  // Load both TFLite models.
+  Future<void> _loadModels() async {
+    PlateDetector? detector;
+
+    try {
+      detector = await PlateDetector.load();
+      final classifier = await PlateClassifier.load();
+
+      if (!mounted) {
+        detector.close();
+        classifier.close();
+        return;
+      }
+
+      setState(() {
+        _detector = detector;
+        _classifier = classifier;
+        _loadingModel = false;
+      });
+
+      _maybeRunDetection();
+    } catch (e) {
+      detector?.close();
+
+      if (!mounted) return;
+
+      setState(() {
+        _loadingModel = false;
+        _modelError = e.toString();
+      });
+    }
   }
 
   @override
   void didUpdateWidget(covariant HomePage oldWidget) {
     super.didUpdateWidget(oldWidget);
+
     if (widget.imageFile != null &&
         widget.imageFile!.path != oldWidget.imageFile?.path) {
       _maybeRunDetection();
     }
   }
 
+  // Run YOLO detection first, then classify the detected crop.
   Future<void> _maybeRunDetection() async {
     final file = widget.imageFile;
-    if (file == null || _detector == null) return;
+
+    if (file == null ||
+        _detector == null ||
+        _classifier == null) {
+      return;
+    }
+
     if (_lastProcessedPath == file.path) return;
+
     _lastProcessedPath = file.path;
+
     setState(() {
       _running = true;
       _result = null;
+      _classificationResult = null;
+      _processingError = null;
     });
-    final result = await _detector!.detect(file);
-    if (!mounted) return;
-    setState(() {
-      _running = false;
-      _result = result;
-    });
+
+    try {
+      // Stage 1: Detect and crop the license plate.
+      final detection = await _detector!.detect(file);
+
+      PlateClassificationResult? classification;
+
+      // Stage 2: Classify the crop if a plate was detected.
+      if (detection.found && detection.croppedFile != null) {
+        classification = await _classifier!.classify(
+          detection.croppedFile!,
+        );
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        _result = detection;
+        _classificationResult = classification;
+        _running = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _running = false;
+        _processingError = e.toString();
+      });
+    }
   }
 
   @override
   void dispose() {
     _detector?.close();
+    _classifier?.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     if (widget.imageFile == null) {
-      return Scaffold(
-        body: Column(
-          children: [
-            Text('Take a photo of a plate or upload an image to get started'),
-          ],
+      return const Scaffold(
+        body: Center(
+          child: Text(
+            'Take a photo of a plate or upload an image to get started',
+          ),
         ),
       );
     }
+
     if (_loadingModel || _running) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
+
+    if (_modelError != null) {
+      return Scaffold(
+        body: Center(
+          child: Text('Could not load models: $_modelError'),
+        ),
+      );
+    }
+
+    if (_processingError != null) {
+      return Scaffold(
+        body: Center(
+          child: Text('Processing failed: $_processingError'),
+        ),
+      );
+    }
+
     final result = _result;
+
     if (result == null) {
-      return const Scaffold(body: Center(child: Text('No result yet')));
+      return const Scaffold(
+        body: Center(
+          child: Text('No result yet'),
+        ),
+      );
     }
+
+    final classification = _classificationResult;
+
     return Scaffold(
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.file(widget.imageFile!, height: 220),
-              const SizedBox(height: 16),
-              if (result.found && result.croppedFile != null) ...[
-                Text(
-                  'Plate found (confidence ${result.confidence.toStringAsFixed(2)})',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 Image.file(
-                  result.croppedFile!,
-                  width: 200,
-                  height: 140,
+                  widget.imageFile!,
+                  height: 220,
                   fit: BoxFit.contain,
                 ),
-              ] else
-                const Text(
-                  'No plate found - retake photo',
-                  style: TextStyle(color: Colors.red),
+
+                const SizedBox(height: 16),
+
+                if (result.found && result.croppedFile != null) ...[
+                  Text(
+                    'Plate found '
+                    '(confidence ${(result.confidence * 100).toStringAsFixed(1)}%)',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Image.file(
+                    result.croppedFile!,
+                    width: 200,
+                    height: 140,
+                    fit: BoxFit.contain,
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  if (classification != null) ...[
+                    const Text(
+                      'Classification',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      classification.label.toUpperCase(),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    Text(
+                      'Confidence: '
+                      '${(classification.confidence * 100).toStringAsFixed(2)}%',
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      'Private: '
+                      '${(classification.probabilities[0] * 100).toStringAsFixed(2)}%',
+                    ),
+
+                    Text(
+                      'Public: '
+                      '${(classification.probabilities[1] * 100).toStringAsFixed(2)}%',
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      'Classifier inference: '
+                      '${classification.inferenceMs} ms',
+                    ),
+                  ],
+                ] else
+                  const Text(
+                    'No plate found - retake photo',
+                    style: TextStyle(color: Colors.red),
+                  ),
+
+                const SizedBox(height: 8),
+
+                Text(
+                  'Detector inference: ${result.inferenceMs} ms',
                 ),
-              const SizedBox(height: 8),
-              Text('Inference: ${result.inferenceMs} ms'),
-            ],
+              ],
+            ),
           ),
         ),
       ),
