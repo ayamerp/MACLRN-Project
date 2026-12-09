@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
@@ -11,11 +11,7 @@ class UploadPics extends StatefulWidget {
   final File? externalImage;
   final int? externalImageTrigger;
 
-  const UploadPics({
-    super.key,
-    this.externalImage,
-    this.externalImageTrigger,
-  });
+  const UploadPics({super.key, this.externalImage, this.externalImageTrigger});
 
   @override
   State<UploadPics> createState() => _UploadPicsState();
@@ -153,7 +149,9 @@ class _UploadPicsState extends State<UploadPics> {
                     ? null
                     : _pickAndDetectPlate,
                 child: Text(
-                  _errorMessage != null ? 'Try Another Photo' : 'Select Car Photo',
+                  _errorMessage != null
+                      ? 'Try Another Photo'
+                      : 'Select Car Photo',
                 ),
               ),
             ],

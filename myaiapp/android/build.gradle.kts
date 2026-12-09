@@ -16,6 +16,17 @@ subprojects {
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
 subprojects {
+    val kotlinJvmTarget =
+        if (name == "tflite_flutter") {
+            org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
+        } else {
+            org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        compilerOptions {
+            jvmTarget.set(kotlinJvmTarget)
+        }
+    }
     project.evaluationDependsOn(":app")
 }
 

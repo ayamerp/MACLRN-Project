@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+
 import 'services/api_service.dart';
 
-
 class Cloud extends StatefulWidget {
+  const Cloud({super.key});
+
   @override
   _CloudState createState() => _CloudState();
 }
@@ -30,9 +32,7 @@ class _CloudState extends State<Cloud> {
   }
 
   Future<void> pickImage() async {
-    final XFile? image = await picker.pickImage(
-      source: ImageSource.gallery,
-    );
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
 
     if (image != null) {
       setState(() {
