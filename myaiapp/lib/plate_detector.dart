@@ -8,13 +8,13 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 class DetectionResult {
   final bool found;
   final double confidence;
-  final img.Image? crop;
+  final File? croppedFile;
   final int inferenceMs;
 
   DetectionResult({
     required this.found,
     required this.confidence,
-    required this.crop,
+    required this.croppedFile,
     required this.inferenceMs,
   });
 }
@@ -89,13 +89,18 @@ class PlateDetector {
       }
     }
 
+    bestCx *= inputSize;
+    bestCy *= inputSize;
+    bestW *= inputSize;
+    bestH *= inputSize;
+
     stopwatch.stop();
 
     if (bestScore < confThreshold) {
       return DetectionResult(
         found: false,
         confidence: bestScore,
-        crop: null,
+        croppedFile: null,
         inferenceMs: stopwatch.elapsedMilliseconds,
       );
     }
@@ -121,10 +126,17 @@ class PlateDetector {
       height: math.max(1, cropY2 - cropY1),
     );
 
+    final encodedBytes = img.encodePng(crop);
+
+    final croppedFile = await File('${imageFile.path}_cropped.png')
+        .create(recursive: true);
+
+    await croppedFile.writeAsBytes(encodedBytes);
+
     return DetectionResult(
       found: true,
       confidence: bestScore,
-      crop: crop,
+      croppedFile: croppedFile,
       inferenceMs: stopwatch.elapsedMilliseconds,
     );
   }
