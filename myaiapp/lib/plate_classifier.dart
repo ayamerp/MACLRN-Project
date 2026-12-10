@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -24,23 +23,12 @@ class PlateClassifier {
   static const int inputSize = 224;
 
   // Must match the class order used when training ResNet18.
-  static const List<String> classNames = [
-    'private',
-    'public',
-  ];
+  static const List<String> classNames = ['private', 'public'];
 
   // ImageNet normalization values used during training.
-  static const List<double> mean = [
-    0.485,
-    0.456,
-    0.406,
-  ];
+  static const List<double> mean = [0.485, 0.456, 0.406];
 
-  static const List<double> std = [
-    0.229,
-    0.224,
-    0.225,
-  ];
+  static const List<double> std = [0.229, 0.224, 0.225];
 
   final Interpreter _interpreter;
 
@@ -89,23 +77,16 @@ class PlateClassifier {
 
         final pixelIndex = y * inputSize + x;
 
-        input[pixelIndex] =
-            (red - mean[0]) / std[0];
+        input[pixelIndex] = (red - mean[0]) / std[0];
 
-        input[inputSize * inputSize + pixelIndex] =
-            (green - mean[1]) / std[1];
+        input[inputSize * inputSize + pixelIndex] = (green - mean[1]) / std[1];
 
         input[2 * inputSize * inputSize + pixelIndex] =
             (blue - mean[2]) / std[2];
       }
     }
 
-    final inputTensor = input.reshape([
-      1,
-      3,
-      inputSize,
-      inputSize,
-    ]);
+    final inputTensor = input.reshape([1, 3, inputSize, inputSize]);
 
     // Model output shape: [1, 2].
     final output = Float32List(2).reshape([1, 2]);
@@ -116,17 +97,16 @@ class PlateClassifier {
 
     // The model returns logits. Convert them to probabilities with softmax.
     final logits = output[0].cast<double>();
-    final maxLogit = logits.reduce(math.max);
+    final maxLogit = logits.reduce((a, b) => math.max(a, b).toDouble());
+    //Not too sure
 
-    final exponentials = logits
+    final exponentials = (logits as List<double>)
         .map((value) => math.exp(value - maxLogit))
         .toList();
 
     final sum = exponentials.reduce((a, b) => a + b);
 
-    final probabilities = exponentials
-        .map((value) => value / sum)
-        .toList();
+    final probabilities = exponentials.map((value) => value / sum).toList();
 
     // Find the class with the highest probability.
     int predictedIndex = 0;
@@ -136,7 +116,7 @@ class PlateClassifier {
         predictedIndex = i;
       }
     }
-
+    //print("Check at line 119");
     return PlateClassificationResult(
       label: classNames[predictedIndex],
       confidence: probabilities[predictedIndex],
