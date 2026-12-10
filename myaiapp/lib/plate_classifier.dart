@@ -36,7 +36,7 @@ class PlateClassifier {
 
   static Future<PlateClassifier> load() async {
     final interpreter = await Interpreter.fromAsset(
-      'assets/models/classifier.tflite',
+      'assets/models/classifier.tflite', //AHHH dito pala ifefeed ung model amp
     );
 
     return PlateClassifier._(interpreter);

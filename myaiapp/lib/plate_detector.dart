@@ -89,6 +89,11 @@ class PlateDetector {
       }
     }
 
+    bestCx *= inputSize;
+    bestCy *= inputSize;
+    bestW *= inputSize;
+    bestH *= inputSize;
+
     stopwatch.stop();
 
     if (bestScore < confThreshold) {
