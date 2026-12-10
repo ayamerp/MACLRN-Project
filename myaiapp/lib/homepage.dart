@@ -1,10 +1,10 @@
-
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'plate_detector.dart';
 import 'plate_classifier.dart';
+import 'cloud.dart';
 
 class HomePage extends StatefulWidget {
   final File? imageFile;
@@ -28,12 +28,6 @@ class _HomePageState extends State<HomePage> {
   String? _lastProcessedPath;
   String? _modelError;
   String? _processingError;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadModels();
-  }
 
   // Load both TFLite models.
   Future<void> _loadModels() async {
@@ -68,23 +62,11 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  @override
-  void didUpdateWidget(covariant HomePage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (widget.imageFile != null &&
-        widget.imageFile!.path != oldWidget.imageFile?.path) {
-      _maybeRunDetection();
-    }
-  }
-
   // Run YOLO detection first, then classify the detected crop.
   Future<void> _maybeRunDetection() async {
     final file = widget.imageFile;
 
-    if (file == null ||
-        _detector == null ||
-        _classifier == null) {
+    if (file == null || _detector == null || _classifier == null) {
       return;
     }
 
@@ -107,9 +89,7 @@ class _HomePageState extends State<HomePage> {
 
       // Stage 2: Classify the crop if a plate was detected.
       if (detection.found && detection.croppedFile != null) {
-        classification = await _classifier!.classify(
-          detection.croppedFile!,
-        );
+        classification = await _classifier!.classify(detection.croppedFile!);
       }
 
       if (!mounted) return;
@@ -130,6 +110,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.imageFile != null) {
+      _maybeRunDetection();
+    }
+    _loadModels();
+  }
+
+  @override
   void dispose() {
     _detector?.close();
     _classifier?.close();
@@ -139,7 +128,11 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (widget.imageFile == null) {
-      return const Scaffold(
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.blue,
+          title: const Text('Detect and Crop Plate Numbers'),
+        ),
         body: Center(
           child: Text(
             'Take a photo of a plate or upload an image to get started',
@@ -149,42 +142,35 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (_loadingModel || _running) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (_modelError != null) {
       return Scaffold(
-        body: Center(
-          child: Text('Could not load models: $_modelError'),
-        ),
+        body: Center(child: Text('Could not load models: $_modelError')),
       );
     }
 
     if (_processingError != null) {
       return Scaffold(
-        body: Center(
-          child: Text('Processing failed: $_processingError'),
-        ),
+        body: Center(child: Text('Processing failed: $_processingError')),
       );
     }
 
     final result = _result;
 
     if (result == null) {
-      return const Scaffold(
-        body: Center(
-          child: Text('No result yet'),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text('No result yet')));
     }
 
     final classification = _classificationResult;
 
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.blue,
+        title: const Text('Detect and Crop Plate Numbers'),
+      ),
+
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
@@ -192,11 +178,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.file(
-                  widget.imageFile!,
-                  height: 220,
-                  fit: BoxFit.contain,
-                ),
+                Image.file(widget.imageFile!, height: 220, fit: BoxFit.contain),
 
                 const SizedBox(height: 16),
 
@@ -204,9 +186,7 @@ class _HomePageState extends State<HomePage> {
                   Text(
                     'Plate found '
                     '(confidence ${(result.confidence * 100).toStringAsFixed(1)}%)',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
 
                   const SizedBox(height: 8),
@@ -271,8 +251,22 @@ class _HomePageState extends State<HomePage> {
 
                 const SizedBox(height: 8),
 
-                Text(
-                  'Detector inference: ${result.inferenceMs} ms',
+                Text('Detector inference: ${result.inferenceMs} ms'),
+
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => Cloud(
+                          imgToCloud: result.croppedFile,
+                          label: classification!.label,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: Icon(Icons.cloud_upload),
+                  label: Text('Upload to Cloud'),
                 ),
               ],
             ),

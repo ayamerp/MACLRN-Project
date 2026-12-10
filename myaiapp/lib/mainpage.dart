@@ -6,8 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'homepage.dart';
-import 'cloud.dart';
-import 'trainai.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -17,69 +15,73 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  File? _imageFile;
   final ImagePicker _picker = ImagePicker();
 
-  int _currentPage = 0;
-
-  Future<void> _openCamera() async {
+  Future<File?> _openCamera() async {
     final XFile? captured = await _picker.pickImage(source: ImageSource.camera);
     if (captured != null) {
-      setState(() {
-        _imageFile = File(captured.path);
-        _currentPage = 0;
-      });
+      return File(captured.path);
     }
+    return null;
   }
 
-  Future<void> _pickImage() async {
+  Future<File?> _pickImage() async {
     final upload = await FilePicker.pickFiles();
 
-    if (upload.isEmpty || upload.single.path != null) {
-      setState(() {
-        _imageFile = File(upload.single.path!);
-        _currentPage = 0;
-      });
+    if (upload.isEmpty) {
+      return null;
     }
-  }
 
-  void _navigateToPage(int index) {
-    setState(() {
-      _currentPage = index;
-    });
+    return File(upload.single.path!);
   }
 
   @override
   Widget build(BuildContext context) {
-    final pages = [HomePage(imageFile: _imageFile), Cloud(), TrainAI()];
-
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.blue,
         title: const Text('Detect and Crop Plate Numbers'),
       ),
 
-      body: Column(
-        children: [
-          Expanded(child: pages[_currentPage]),
-          if (_currentPage == 0)
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Take a photo of a plate or upload an image to get started'),
             ElevatedButton.icon(
-              onPressed: _pickImage,
+              onPressed: () async {
+                final File? sendFile;
+                sendFile = await _pickImage();
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => HomePage(imageFile: sendFile),
+                  ),
+                );
+              },
               icon: Icon(Icons.upload_file),
               label: Text('Upload Image'),
             ),
-        ],
+          ],
+        ),
       ),
 
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.camera_alt),
-        onPressed: () {
-          print('Camera button pressed');
-          _openCamera();
+        onPressed: () async {
+          final File? sendFile;
+          sendFile = await _openCamera();
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => HomePage(imageFile: sendFile)),
+          );
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
 
+      /*
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _currentPage,
@@ -94,8 +96,9 @@ class _MainPageState extends State<MainPage> {
             icon: Icon(Icons.settings_input_antenna),
             label: 'Train AI',
           ),
+
         ],
-      ),
+      ), */
     );
   }
 }
