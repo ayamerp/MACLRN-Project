@@ -15,6 +15,7 @@ import time
 import uuid
 from pathlib import Path
 from typing import Optional
+from fastapi.middleware.cors import CORSMiddleware      # CORS for Flutter web app (running on chrome)
 
 import numpy as np
 
@@ -32,6 +33,14 @@ import drive_storage
 
 log = logging.getLogger("server")
 app = FastAPI(title="Plate Classifier Server")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 MODEL_PATH = Path("models/latest/classifier.onnx")
 CONFIG_PATH = Path("models/latest/config.json")      # written by the training notebook

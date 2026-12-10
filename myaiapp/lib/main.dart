@@ -3,19 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'mainpage.dart';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'AI App', home: MainPage());
+    return MaterialApp(
+      title: 'AI App',
+      debugShowCheckedModeBanner: false,
+      home: MainPage(),
+    );
   }
 }
