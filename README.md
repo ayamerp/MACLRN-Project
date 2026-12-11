@@ -32,8 +32,7 @@ An image classification system that analyzes the visual features and color patte
 
 | Dataset | Source | Notes |
 |---------|--------|-------|
-| License Plate Detection Dataset | [Kaggle](https://www.kaggle.com/datasets/fareselmenshawii/license-plate-dataset) | _international_ |
-| Philippine license plates Computer Vision Dataset | [USeP](https://universe.roboflow.com/university-of-southeastern-philippines-cnl9c/philippine-license-plates/dataset/2) | _ph local_ |
+| License Plate Detection and Classifier Dataset | [RoboFlow](https://www.kaggle.com/datasets/fareselmenshawii/license-plate-dataset) | _ph local_ |
 
 ## 4. System Architecture
 
