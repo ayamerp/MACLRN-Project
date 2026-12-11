@@ -23,6 +23,9 @@ class _CloudState extends State<Cloud> {
   XFile? selectedImage;
   String? imgLabel;
 
+  bool _loadingScreen = true;
+  int which = 0;
+
   Future<void> testConnection() async {
     try {
       final result = await api.healthCheck();
@@ -65,8 +68,11 @@ class _CloudState extends State<Cloud> {
   }
 
   void _startCloud() async {
+    which = 0;
     await testConnection();
+    which = 1;
     await uploadImage();
+    _loadingScreen = false;
   }
 
   @override
@@ -84,6 +90,41 @@ class _CloudState extends State<Cloud> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loadingScreen && which == 0) {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.blue,
+          title: const Text('Detect and Crop Plate Numbers'),
+        ),
+
+        body: Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CircularProgressIndicator(),
+              Text('Connecting to Server...'),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_loadingScreen && which == 1) {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Colors.blue,
+          title: const Text('Detect and Crop Plate Numbers'),
+        ),
+
+        body: Center(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [CircularProgressIndicator(), Text('Uploading...')],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.blue,
