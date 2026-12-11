@@ -26,13 +26,14 @@ An image classification system that analyzes the visual features and color patte
 
 ## 3. Data
 
-- Open-source image datasets of Philippine license plates, including both older and current formats.
-- Additional images may be collected through the Tier 1 device to expand the training set.
-- Large datasets are **not** stored in this repository (see `.gitignore`). Download instructions are in [`data/README.md`](data/README.md).
+- Open-source image datasets of Philippine license plates with private and public labelled.
+- Additional images may be collected by team members manually to expand the dataset with live recent data for tier 1 models. 
 
 | Dataset | Source | Notes |
 |---------|--------|-------|
-| License Plate Detection and Classifier Dataset | [RoboFlow]([https://www.kaggle.com/datasets/fareselmenshawii/license-plate-dataset](https://universe.roboflow.com/2014-series-license-plate/enbor-eda-article-2-v3?fbclid=IwY2xjawWI9SxleHRuA2FlbQIxMABwZG9mBWJyaWQRMU53dEZrcHpFWFhBdFhFdTdzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfbtr227yJZY5oQQIV2trGrTTrHochjbe32DORBqvvErDWSq3Pstz0yZDYEQ8_aem_eDoV0Bkue-yw-8HVN1bz5Q)) | _ph local_ |
+| License Plate Detection and Classifier Dataset | [RoboFlow](https://universe.roboflow.com/2014-series-license-plate/enbor-eda-article-2-v3) | _ph local_ |
+
+Splits: 2,283 images total for the detector (1,903 train / 167 val / 213 test). The classifier uses cropped plates from the same annotations (1,771 crops: 1,517 train / 91 val / 163 test). Government plates are excluded from the classifier.
 
 ## 4. System Architecture
 
@@ -40,104 +41,130 @@ This project integrates two computing environments:
 
 | Tier | Environment | Responsibility |
 |------|-------------|----------------|
-| **Tier 1** | Edge / Mobile | Capture plate images and run a lightweight pre-trained model for real-time public/private inference. Optionally upload images for retraining. |
-| **Tier 2** | Cloud / Edge server | Ingest data from Tier 1, train a more complex classification model, and store/manage trained model versions for deployment back to Tier 1. |
+| **Tier 1** | Mobile device (Flutter app; Android is the tested target) | Capture the image; detect and crop the plate; classify it on the device; show the result; let the person confirm or correct; upload the confirmed label. |
+| **Tier 2** | Cloud server (FastAPI on Render) + Google Drive + Google Colab | Ingest uploads into Google Drive; train a larger ResNet18 model in Colab; store and version the models. |
 
 ```
-[Camera / Mobile App]  --images-->  [Server / Cloud]
-   Lightweight model                  Data ingestion
-   Real-time inference                Model training
-        ^                             Model storage
-        |------ updated model --------|
+[Phone app, Tier 1]
+  capture -> detect + crop (YOLOv8n, TFLite) -> classify (ResNet18, TFLite) -> show result
+     -> human confirms / corrects -> upload crop + label + model guess + confidence
+                                          |
+                                          v
+[Render server, Tier 2]  /predict (ONNX, placeholder until model added)
+                         /upload  -> Google Drive  MACLRN-uploads/{private,public,unlabeled}
+                                          |
+                                          v
+[Google Colab, Tier 2]  train ResNet18 -> evaluate vs current version -> better?
+                         -> save versioned model + metrics -> copy to server / app
+                                          |
+                                          +--> updated model back to the phone (feedback loop)
 ```
 
-> _Replace with the final architectural diagram (e.g., `docs/architecture.png`)._
-
-**Frameworks (tentative):** _e.g., TensorFlow Lite on the edge/mobile, TensorFlow/PyTorch on the cloud_
+**Frameworks:** Flutter with `tflite_flutter` (on device); PyTorch and torchvision for training; ONNX Runtime and FastAPI on the server; Google Drive API for storage.
 
 ## 5. Repository Structure
 
 ```
 .
-├── edge/            # Tier 1: on-device inference / data collection code
-├── cloud/           # Tier 2: ingestion, training, model storage
-├── models/          # Model configs (large binaries excluded)
-├── data/            # Dataset instructions (no raw data committed)
-├── docs/            # Architecture diagram, report, screenshots
-├── .gitignore
-└── README.md
+├── README.md
+├── docs/              # Architecture diagram, report
+├── detector/          # Tier 1: YOLOv8n plate detector (notebook, models)
+├── cloud/             # Tier 2: classifier training and prediction
+└── myaiapp/           # Flutter app (Tier 1)
+    ├── lib/           # app code
+    ├── assets/models/ # detector.tflite and classifier.tflite, bundled on the phone
+    └── server/        # Tier 2: FastAPI server for Render (see server/README.md)
 ```
 
-## 6. Getting Started
+## 6. Getting Started locally
+
+### 6.1 Run the Flutter app
+
+1. Install Flutter: https://docs.flutter.dev/install
+2. Install the Flutter extension in VS Code and restart VS Code.
+3. Clone this repository and open the `myaiapp` folder.
+4. Run:
+   ```bash
+   cd myaiapp
+   flutter pub get
+   flutter run
+   ```
+5. Pick a device from the device selector at the bottom right of VS Code.
+
+**Notes**
+- If Gradle fails, wait for the package install counter at the bottom of VS Code to finish, then retry.
+- Windows Security may block some executables. Allow them when prompted.
+- The app calls the deployed server at `https://maclrn-project.onrender.com` (set in `myaiapp/lib/services/api_service.dart`). To test against a local server, use the commented-out `http://127.0.0.1:8000` line instead.
+
+### 6.2 Run the server locally (Tier 2)
 
 ```bash
-# Clone the repository
-git clone <repo-url>
-cd <repo-name>
-
-# Install dependencies
+cd myaiapp/server
 pip install -r requirements.txt
+cp .env-example.txt .env        # then fill in the values (see server/README.md)
+uvicorn main:app --reload
 ```
 
-**Run Tier 2 (server/cloud):**
-```bash
-# TODO: add command
-```
+Open `http://127.0.0.1:8000/docs` to try the endpoints.
 
-**Run Tier 1 (edge/mobile):**
-```bash
-# TODO: add command
-```
+## 7. Deployment (Render, free tier)
 
-## 7. Results
+Deployed as a Render web service. Settings:
 
-| Metric | Value |
-|--------|-------|
-| Accuracy | _TBD_ |
-| Precision / Recall | _TBD_ |
-| Inference latency (Tier 1) | _TBD_ |
-| Model size (Tier 1) | _TBD_ |
+| Setting | Value |
+|---------|-------|
+| Root Directory | `myaiapp/server` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Health Check Path | `/health` |
+| Environment variables | `PYTHON_VERSION=3.12`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `UPLOAD_TOKEN` |
 
-## 8. Deliverables
+Live URL: https://maclrn-project.onrender.com (check `/health`).
+
+**Free-tier limits:** the service sleeps after about 15 minutes idle, so the first request can take about a minute. Open `/health` before a demo. Memory is about 512 MB, which is why the server uses ONNX Runtime rather than PyTorch. Files saved locally on the server are temporary.
+
+Google Drive setup (OAuth refresh token, folder layout, token expiry) is in [`myaiapp/server/README.md`](myaiapp/server/README.md).
+
+## 8. API
+
+| Endpoint | Purpose |
+|----------|---------|
+| `GET /health` | Server status, whether a model is loaded, whether Drive uploads are configured |
+| `POST /predict` | Plate crop in, `label` (`private` / `public` / `unknown`) and `confidence` out |
+| `POST /upload` | Confirmed label plus crop, saved to Drive. Requires header `X-Upload-Token`. JPEG or PNG, max 5 MB |
+
+`unknown` means the model is not confident enough. The app should show "Check manually." While no model file is on the server, `/predict` returns a placeholder with `"placeholder": true`.
+
+## 9. Deliverables
 
 - [x] Public Git repository
-- [ ] Project report (PDF, 5–7 pages, ACM format)
-- [ ] Final demonstration (15 minutes)
+- [x] Project report (PDF, 5–7 pages, ACM format)
+- [x] Final demonstration (15 minutes)
 
-## 9. Contribution Guidelines
-
-- Every team member must commit at least once.
-- Use meaningful commit messages.
-- For shared work, credit contributors in the commit message, e.g.:
-  `Co-authored-by: Member 1 Name <email>`
+**App demo videos**
+1. Detect and Classify via Upload: https://drive.google.com/file/d/1GMlNz7EA4So4ArPREDpVrrp3rTRQYKnM/view?usp=sharing
+2. Detect and Classify via Camera Pic: https://drive.google.com/file/d/1hr9lWt-vOrUH_Ptq6kOr91UWwZc00KqS/view?usp=sharing
 
 ## 10. License
 
-_Add a license (e.g., MIT) or state that this repository is for academic use._
+The MIT License (MIT)
 
-## 11. Run Flutter App on your Device:
+Copyright (c) 2026 MAC-LRN (1T2627) Group, College of Computer Studies, De La Salle University
 
-1. Install and setup Flutter on your device via this link: https://docs.flutter.dev/install ,, (no need to download android stuff)
-2. Install Flutter extension on VSCode (will need to restart VSCode after)
-3. Clone Repo
-4. Enter myaiapp folder via CLI
-5. type in CLI: flutter pub get
-6. VSCode should have a device selector at the bottom right, choose Phone API
-7. type in CLI: flutter run (runs app)
-8. If you wish to download the app (Optional): 
-    - Access myaiapp folder via CLI
-    - Run: flutter build apk --release
-    - Locate app-release.apk via: build\app\outputs\flutter-apk\app-release.apk 
-    - Send to phone either by cloud or USB (build is only in Android so far)
-    - Download into phone
+Permission is hereby granted, free of charge, to any person obtaining a copy 
+of this software and associated documentation files (the "Software"), to deal 
+in the Software without restriction, including without limitation the rights 
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell 
+copies of the Software, and to permit persons to whom the Software is 
+furnished to do so, subject to the following conditions: 
 
+The above copyright notice and this permission notice shall be included in all 
+copies or substantial portions of the Software. 
 
-### Note 1: If gradle issue pops up, flutter package installs might not be complete yet. There should be a loading counter at the bottom to indicate if package installs are complete or not
-
-### Note 2: Some of the executables may be blocked by windows security, will need to give permission for them to execute
-
-
-**App Working Demo**
-
-1. Detect and Classify via Upload: https://drive.google.com/file/d/1GMlNz7EA4So4ArPREDpVrrp3rTRQYKnM/view?usp=sharing
-2. Detect and Classify via Camera Pic: https://drive.google.com/file/d/1hr9lWt-vOrUH_Ptq6kOr91UWwZc00KqS/view?usp=sharing
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+SOFTWARE.
