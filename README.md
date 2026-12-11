@@ -32,7 +32,7 @@ An image classification system that analyzes the visual features and color patte
 
 | Dataset | Source | Notes |
 |---------|--------|-------|
-| License Plate Detection and Classifier Dataset | [RoboFlow](https://www.kaggle.com/datasets/fareselmenshawii/license-plate-dataset) | _ph local_ |
+| License Plate Detection and Classifier Dataset | [RoboFlow]([https://www.kaggle.com/datasets/fareselmenshawii/license-plate-dataset](https://universe.roboflow.com/2014-series-license-plate/enbor-eda-article-2-v3?fbclid=IwY2xjawWI9SxleHRuA2FlbQIxMABwZG9mBWJyaWQRMU53dEZrcHpFWFhBdFhFdTdzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfbtr227yJZY5oQQIV2trGrTTrHochjbe32DORBqvvErDWSq3Pstz0yZDYEQ8_aem_eDoV0Bkue-yw-8HVN1bz5Q)) | _ph local_ |
 
 ## 4. System Architecture
 
