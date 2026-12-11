@@ -33,7 +33,7 @@ An image classification system that analyzes the visual features and color patte
 |---------|--------|-------|
 | License Plate Detection and Classifier Dataset | [RoboFlow](https://universe.roboflow.com/2014-series-license-plate/enbor-eda-article-2-v3) | _ph local_ |
 
-Splits: 2,283 images total for the detector (1,903 train / 167 val / 213 test). The classifier uses cropped plates from the same annotations (1,771 crops: 1,517 train / 91 val / 163 test). Government plates are excluded from the classifier.
+The classifier uses cropped plates from the same annotations (1,771 crops: 1,517 train / 91 val / 163 test). Government plates are excluded from the classifier.
 
 ## 4. System Architecture
 
@@ -132,8 +132,6 @@ Google Drive setup (OAuth refresh token, folder layout, token expiry) is in [`my
 | `GET /health` | Server status, whether a model is loaded, whether Drive uploads are configured |
 | `POST /predict` | Plate crop in, `label` (`private` / `public` / `unknown`) and `confidence` out |
 | `POST /upload` | Confirmed label plus crop, saved to Drive. Requires header `X-Upload-Token`. JPEG or PNG, max 5 MB |
-
-`unknown` means the model is not confident enough. The app should show "Check manually." While no model file is on the server, `/predict` returns a placeholder with `"placeholder": true`.
 
 ## 9. Deliverables
 
