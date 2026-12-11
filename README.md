@@ -8,11 +8,11 @@
 
 | Name | Role / Contribution |
 |------|---------------------|
-| Coluso, Zen Matthew | TBD |
-| Corpuz, Hannah Francesca | TBD |
-| Narito, Ivan Christian | TBD |
-| Pangan, Aaliyah Maxine Rochelle | TBD |
-| Zulueta, Isha Daphne | TBD |
+| Coluso, Zen Matthew | AI Training, Testing, and Creation in the Cloud, ACM Paper, Data Collection|
+| Corpuz, Hannah Francesca | Spearheaded AI Flutter App, Upload and Camera functionality in app, Data Collection, Creation of AI App proper, Test and Debugging |
+| Narito, Ivan Christian | AI Training, Testing, and Creation of Detector and Classifier in Mobile, ACM Paper, Data Collection |
+| Pangan, Aaliyah Maxine Rochelle | Cloud and Server Connection and Storage functionality, Data Collection, ACM Paper |
+| Zulueta, Isha Daphne | Connect and Upload from Mobile to Cloud, Data Collection, ACM Paper|
 
 ---
 
