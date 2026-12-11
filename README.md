@@ -125,7 +125,20 @@ _Add a license (e.g., MIT) or state that this repository is for academic use._
 5. type in CLI: flutter pub get
 6. VSCode should have a device selector at the bottom right, choose Phone API
 7. type in CLI: flutter run (runs app)
+8. If you wish to download the app (Optional): 
+    - Access myaiapp folder via CLI
+    - Run: flutter build apk --release
+    - Locate app-release.apk via: build\app\outputs\flutter-apk\app-release.apk 
+    - Send to phone either by cloud or USB (build is only in Android so far)
+    - Download into phone
+
 
 ### Note 1: If gradle issue pops up, flutter package installs might not be complete yet. There should be a loading counter at the bottom to indicate if package installs are complete or not
 
 ### Note 2: Some of the executables may be blocked by windows security, will need to give permission for them to execute
+
+
+**App Working Demo**
+
+1. Detect and Classify via Upload: https://drive.google.com/file/d/1GMlNz7EA4So4ArPREDpVrrp3rTRQYKnM/view?usp=sharing
+2. Detect and Classify via Camera Pic: https://drive.google.com/file/d/1hr9lWt-vOrUH_Ptq6kOr91UWwZc00KqS/view?usp=sharing
